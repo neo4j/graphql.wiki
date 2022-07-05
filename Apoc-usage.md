@@ -3,7 +3,7 @@ This page documents current usage of apoc and any known alternative
 |Location|Procedure|File|Notes|
 |-|-|-|-|
 |[CypherResolver](#cypher-resolver)|runFirstColumn|`src/schema/resolvers/field/cypher.ts`|-|
-|[Top Level Aggregate Where](#top-level-aggregate)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
+|[Aggregate Where](#aggregate-where)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
 |CreateProjectionAndParams|runFirstColumn|`src/translate/create-projection-and-params.ts`|Multiple instances|
 |Top level aggregate|runFirstColumn|`src/translate/translate-aggregate.ts`|-|
 |Field aggregations|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|Multiple instances|
@@ -76,7 +76,7 @@ RETURN m {.title, topActor: head([this_topActor IN projection | this_topActor { 
 * Return multiple items in an array vs a single by using `head` in the projection.
 * We need to keep track of subqueries for projection.
 
-## Top Level Aggregate
+## Aggregate Where
 > TODO
 
 
