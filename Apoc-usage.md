@@ -6,7 +6,7 @@ This page documents current usage of apoc and any known alternative
 |[Aggregate Where](#aggregate-where)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
 |[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|Solved in [#1679](https://github.com/neo4j/graphql/pull/1679)|
 |[Field Aggregations Count](#field-aggregations-count)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
-|Field Aggregations Projection|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
+|[Field Aggregations Projection](#field-aggregations-projection)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
 |CreateProjectionAndParams|runFirstColumn|`src/translate/create-projection-and-params.ts`|Multiple instances|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|-|
 |[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Multiple Instances|
@@ -239,6 +239,64 @@ RETURN this { .title,
 		count: person_count
 		} 
 } as this
+```
+
+## Field Aggregations Projection
+Field aggregation subquery is projected through runFirstColumn 
+
+### Example
+
+**Schema**
+```graphql
+type Movie {
+	title: String
+	actors: [Actor!]! @relationship(type: "ACTED_IN", direction: IN)
+}
+
+type Actor {
+	name: String
+	age: Int
+	movies: [Movie!]! @relationship(type: "ACTED_IN", direction: OUT)
+}
+```
+
+**Query**
+```graphql
+query {
+	movies {
+		actorsAggregate {
+			node {
+				age {
+					min
+					max
+					average
+					sum
+				}
+			}
+		}
+	}
+}
+```
+
+**Cypher**
+```cypher
+MATCH (this:Movie)
+RETURN this { actorsAggregate: { node: { age: head(apoc.cypher.runFirstColumn("MATCH (this)<-[r:ACTED_IN]-(n:Person)
+    RETURN {min: min(n.age), max: max(n.age), average: avg(n.age), sum: sum(n.age)}", { this: this })) } } } as this
+```
+
+
+### Proposed Cypher
+
+```Cypher
+MATCH (this:Movie)
+CALL {
+    WITH this
+	MATCH(this)<-[r:ACTED_IN]-(n:Person)
+	RETURN {min: min(n.age), max: max(n.age), average: avg(n.age), sum: sum(n.age)} AS agg_data
+}
+WITH *
+RETURN this { actorsAggregate: { node: agg_data } } as this
 ```
 
 ## Query Points
