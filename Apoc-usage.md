@@ -5,7 +5,8 @@ This page documents current usage of apoc and any known alternative
 |[CypherResolver](#cypher-resolver)|runFirstColumn|`src/schema/resolvers/field/cypher.ts`|-|
 |[Aggregate Where](#aggregate-where)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
 |[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|Solved in [#1679](https://github.com/neo4j/graphql/pull/1679)|
-|Field aggregations|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|Multiple instances|
+|[Field Aggregations Count](#field-aggregations-count)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
+|Field Aggregations Where|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
 |CreateProjectionAndParams|runFirstColumn|`src/translate/create-projection-and-params.ts`|Multiple instances|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|-|
 |[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Multiple Instances|
@@ -59,7 +60,7 @@ RETURN this {
 } as this
 ```
 
-### Alternative Cypher
+### Proposed Cypher
 ```cypher
 MATCH(m:Movie)
 CALL {
@@ -111,7 +112,7 @@ RETURN count(this_likesAggregate_node) = $this_likesAggregate_count
 RETURN this { .content } as this
 ```
 
-### Alternative Cypher
+### Proposed Cypher
 
 ```cypher
 MATCH(this:Post)
@@ -166,7 +167,7 @@ reduce(shortest = collect(this.title)[0], current IN collect(this.title) | apoc.
 }
 ```
 
-### Alternative Cypher
+### Proposed Cypher
 
 ```cypher
 MATCH (this:Movie)
@@ -178,6 +179,66 @@ reduce(shortest = collect(this.title)[0], current IN collect(this.title) |
 	END
 	)
 }} as this
+```
+
+## Field Aggregations Count
+Field aggregations use runInColumn for count values
+
+### Example
+
+**Schema**
+```graphql
+type Movie {
+	title: String
+	actors: [Actor!]! @relationship(type: "ACTED_IN", direction: IN)
+	released: DateTime
+}
+
+type Actor {
+	name: String
+	age: Int
+	movies: [Movie!]! @relationship(type: "ACTED_IN", direction: OUT)
+}
+```
+
+**Query**
+```graphql
+query {
+	movies {
+		title
+		actorsAggregate {
+			count
+		}
+	}
+}
+```
+
+**Cypher**
+```Cypher
+MATCH (this:Movie)
+RETURN this { .title, 
+	actorsAggregate: { 
+		count: head(apoc.cypher.runFirstColumn("MATCH (this)<-[r:ACTED_IN]-(n:Person)      RETURN COUNT(n)", { this: this })) 
+		} 
+	} as this
+```
+
+
+### Proposed Cypher
+
+```Cypher
+MATCH (this:Movie)
+CALL {
+    WITH this
+    MATCH (this)<-[r:ACTED_IN]-(n:Person)
+    RETURN COUNT(n) as person_count
+}
+WITH *
+RETURN this { .title, 
+	actorsAggregate: { 
+		count: person_count
+		} 
+} as this
 ```
 
 ## Query Points
@@ -216,7 +277,7 @@ RETURN this { point: apoc.cypher.runFirstColumn('RETURN
 } as this
 ```
 
-### Alternative Cypher
+### Proposed Cypher
 ```cypher
 MATCH(this:PointContainer)
 WITH this,
