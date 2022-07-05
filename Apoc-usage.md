@@ -129,3 +129,11 @@ RETURN this {.name, point: this_point} as this
 
 ### Considerations
 * We need to keep track of subqueries for projection.
+
+
+
+
+
+
+
+### CreateElementWhere test test 
