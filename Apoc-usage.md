@@ -77,8 +77,56 @@ RETURN m {.title, topActor: head([this_topActor IN projection | this_topActor { 
 * We need to keep track of subqueries for projection.
 
 ## Aggregate Where
-> TODO
+Use for aggregation where (e.g. count)
 
+### Example
+
+**Schema**
+```graphql
+type User {
+	name: String!
+}
+
+type Post {
+	content: String!
+	likes: [User!]! @relationship(type: "LIKES", direction: IN)
+}
+```
+
+**Query**
+```graphql
+{
+	posts(where: { likesAggregate: { count: 10 } }) {
+		content
+	}
+}
+```
+
+**Cypher**
+```cypher
+MATCH (this:Post)
+WHERE apoc.cypher.runFirstColumn(" MATCH (this)<-[this_likesAggregate_edge:LIKES]-(this_likesAggregate_node:User)
+RETURN count(this_likesAggregate_node) = $this_likesAggregate_count
+", { this: this, this_likesAggregate_count: $this_likesAggregate_count }, false )
+RETURN this { .content } as this
+```
+
+### Alternative Cypher
+
+```cypher
+MATCH(this:Post)
+CALL {
+    WITH this
+    MATCH(this)<-[:LIKES]-(u:User)
+    RETURN count(u) as agg_count
+}
+WITH *
+WHERE agg_count=10
+RETURN m {.title} as this
+```
+
+### Considerations
+* Keep track of subqueries for where statement.
 
 ## Query Points
 
