@@ -7,5 +7,6 @@ This page documents current usage of apoc and any known alternative
 |CreateProjectionAndParams|runFirstColumn|`/src/translate/create-projection-and-params.ts`|Multiple instances here|
 
 
+## Run First Column
 
-## Cypher Resolver
+### Cypher Resolver
