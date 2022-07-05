@@ -9,7 +9,7 @@ This page documents current usage of apoc and any known alternative
 |[Field Aggregations Projection](#field-aggregations-projection)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
 |CreateProjectionAndParams|runFirstColumn|`src/translate/create-projection-and-params.ts`|Multiple instances|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|-|
-|[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Multiple Instances|
+|[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|-|
 
 # Run First Column
 
