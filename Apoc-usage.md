@@ -179,5 +179,5 @@ RETURN this {.name, point: this_point} as this
 * We need to keep track of subqueries for projection.
 
 
-### Create Element Where
+## Create Element Where
 > WIP
