@@ -3,7 +3,7 @@ This page documents current usage of apoc and any known alternative
 |Location|Procedure|File|Notes|
 |-|-|-|-|
 |[Cypher Projection](#cypher-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
-|Cypher Resolver|runFirstColumn|`src/schema/resolvers/field/cypher.ts`|-|
+|[Cypher Resolver](#cypher-resolver)|runFirstColumn|`src/schema/resolvers/field/cypher.ts`|No alternative found|
 |[Aggregate Where](#aggregate-where)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
 |[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|Solved in [#1679](https://github.com/neo4j/graphql/pull/1679)|
 |[Field Aggregations Count](#field-aggregations-count)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
@@ -77,6 +77,54 @@ RETURN m {.title, topActor: head([this_topActor IN projection | this_topActor { 
 ### Considerations
 * Return multiple items in an array vs a single by using `head` in the projection.
 * We need to keep track of subqueries for projection.
+
+## Cypher Resolver
+
+**Schema**
+```graphql
+type Person {
+    actorId: ID!
+    name: String
+}
+
+type Query {
+    allPeople: [Person]
+        @cypher(
+            statement: """
+            MATCH (a:Person)
+            RETURN a
+            """
+        )
+}
+```
+
+**Query**
+```graphql
+{
+	allPeople {
+	    name
+	}
+}
+```
+
+**Cypher**
+```cypher
+WITH apoc.cypher.runFirstColumn("
+	MATCH (a:Person)
+	RETURN a
+", {}, true) as x
+UNWIND x as this
+WITH this
+RETURN this { .name } AS this
+```
+
+### Proposed Cypher
+
+> TODO
+
+### Considerations
+* Some unexpected behaviour may happen when returning lists due to the extra UNWIND.
+* Returned values from user may have multiple names
 
 ## Aggregate Where
 Use for aggregation where (e.g. count)
