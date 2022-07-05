@@ -76,7 +76,7 @@ RETURN m {.title, topActor: head([this_topActor IN projection | this_topActor { 
 * Return multiple items in an array vs a single by using `head` in the projection.
 * We need to keep track of subqueries for projection.
 
-# Top Level Aggregate
+## Top Level Aggregate
 > TODO
 
 
