@@ -27,7 +27,7 @@ type Movie {
   topActor: Actor
     @cypher(
       statement: """
-          MATCH (a:Person)-[]-(this) 
+          MATCH (a:Person)
           RETURN a
       """
     )
@@ -56,7 +56,7 @@ type Actor {
 MATCH (this:Movie)
 RETURN this { 
     .title, 
-    topActor: head([this_topActor IN apoc.cypher.runFirstColumn("MATCH (a:Person)-[]-(this) 
+    topActor: head([this_topActor IN apoc.cypher.runFirstColumn("MATCH (a:Person)
             RETURN a", {this: this}, false) | this_topActor { .name }]) 
 } as this
 ```
@@ -67,7 +67,7 @@ MATCH(m:Movie)
 CALL {
     WITH m
     WITH m as this
-    MATCH (a:Person)-[]-(this)
+    MATCH (a:Person)
     RETURN a
 }
 WITH m, collect(a) as projection
