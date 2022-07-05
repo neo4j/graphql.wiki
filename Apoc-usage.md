@@ -4,7 +4,7 @@ This page documents current usage of apoc and any known alternative
 |-|-|-|-|
 |[CypherResolver](#cypher-resolver)|runFirstColumn|`src/schema/resolvers/field/cypher.ts`|-|
 |[Aggregate Where](#aggregate-where)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
-|Top level aggregate|runFirstColumn|`src/translate/translate-aggregate.ts`|-|
+|[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|-|
 |Field aggregations|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|Multiple instances|
 |CreateProjectionAndParams|runFirstColumn|`src/translate/create-projection-and-params.ts`|Multiple instances|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|-|
@@ -127,6 +127,58 @@ RETURN m {.title} as this
 
 ### Considerations
 * Keep track of subqueries for where statement.
+
+## String aggregations
+Aggregations use first column for string returns in aggregation
+
+### Example
+
+**Schema**
+```graphql
+type Movie {
+    title: String!
+}
+```
+
+**Query**
+```graphql
+{
+moviesAggregate {
+    title {
+	shortest
+        }
+    }
+}
+```
+
+**Cypher**
+```cypher
+MATCH (this:Movie)
+RETURN { title: { shortest:
+reduce(shortest = collect(this.title)[0], current IN collect(this.title) | apoc.cypher.runFirstColumn("
+	RETURN
+	CASE size(current) < size(shortest)
+	WHEN true THEN current
+	ELSE shortest
+	END AS result
+", { current: current, shortest: shortest }, false))
+  }
+}
+```
+
+### Alternative Cypher
+
+```cypher
+MATCH (this:Movie)
+RETURN { title: { shortest:
+reduce(shortest = collect(this.title)[0], current IN collect(this.title) | 
+	CASE size(current) < size(shortest)
+	WHEN true THEN current
+	ELSE shortest
+	END
+	)
+}} as this
+```
 
 ## Query Points
 
