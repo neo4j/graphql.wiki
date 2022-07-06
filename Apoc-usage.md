@@ -8,7 +8,7 @@ This page documents current usage of apoc and any known alternative
 |[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|Solved in [#1679](https://github.com/neo4j/graphql/pull/1679)|
 |[Field Aggregations Count](#field-aggregations-count)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
 |[Field Aggregations Projection](#field-aggregations-projection)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
-|Connection Projection|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
+|[Connection Projection](#connection-projection]|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|-|
 |[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|-|
 
@@ -348,6 +348,116 @@ CALL {
 WITH *
 RETURN this { actorsAggregate: { node: agg_data } } as this
 ```
+
+## Connection Projection
+
+### Example
+
+**Schema**
+```graphql
+type Actor {
+	name: String
+	movies: [Movie!]! @relationship(type: "ACTED_IN", direction: OUT)
+}
+
+type Movie {
+	title: String
+	actors: [Actor!]! @relationship(type: "ACTED_IN", direction: IN)
+}
+```
+
+
+**Query**
+```cypher
+mutation {
+	createActors(input: { name: "Dan", movies: { connect: { where: { node: { title: "The Matrix" } } } } }) {
+		actors {
+			name
+			movies {
+				actorsConnection(where: { node: { name: "Dan" } }) {
+					totalCount
+					edges {
+						node {
+							name
+						}
+					}
+				}
+			}
+		}
+	}
+}
+```
+
+
+**Cypher**
+```cypher
+CALL {
+CREATE (this0:Actor)
+SET this0.name = "Dan"
+WITH this0
+CALL {
+	WITH this0
+	OPTIONAL MATCH (this0_movies_connect0_node:Movie)
+	WHERE this0_movies_connect0_node.title = "The Matrix"
+	FOREACH(_ IN CASE this0 WHEN NULL THEN [] ELSE [1] END | 
+		FOREACH(_ IN CASE this0_movies_connect0_node WHEN NULL THEN [] ELSE [1] END | 
+			MERGE (this0)-[:ACTED_IN]->(this0_movies_connect0_node)
+		)
+	)
+	RETURN count(*) AS _
+}
+RETURN this0
+}
+RETURN [
+this0 { .name, movies: [ (this0)-[:ACTED_IN]->(this0_movies:Movie)   | this0_movies { actorsConnection: apoc.cypher.runFirstColumn("CALL {
+WITH this0_movies
+MATCH (this0_movies)<-[this0_movies_acted_in_relationship:ACTED_IN]-(this0_movies_actor:Actor)
+WHERE this0_movies_actor.name = \"Dan\"
+WITH collect({ node: { name: this0_movies_actor.name } }) AS edges
+UNWIND edges as edge
+RETURN { edges: collect(edge), totalCount: size(edges) } AS actorsConnection
+} RETURN actorsConnection", { this0_movies: this0_movies }, false) } ] }] AS data
+```
+
+
+### Proposed Cypher
+
+```cypher
+CALL {
+	CREATE (this0:Actor)
+	SET this0.name = "Dan"
+	WITH this0
+	CALL {
+		WITH this0
+		OPTIONAL MATCH (this0_movies_connect0_node:Movie)
+		WHERE this0_movies_connect0_node.title = "The Matrix"
+		FOREACH(_ IN CASE this0 WHEN NULL THEN [] ELSE [1] END | 
+			FOREACH(_ IN CASE this0_movies_connect0_node WHEN NULL THEN [] ELSE [1] END | 
+				MERGE (this0)-[:ACTED_IN]->(this0_movies_connect0_node)
+			)
+		)
+		RETURN count(*) AS _
+	}
+	RETURN this0
+}
+CALL {
+	WITH this0
+	MATCH (this0)-[:ACTED_IN]->(this0_movies:Movie)
+	WITH this0_movies
+	MATCH (this0_movies)<-[this0_movies_acted_in_relationship:ACTED_IN]-(this0_movies_actor:Actor)
+	WHERE this0_movies_actor.name = "Dan"
+	WITH collect({ node: { name: this0_movies_actor.name } }) AS edges
+	UNWIND edges as edge
+	RETURN { edges: collect(edge), totalCount: size(edges) } AS actorsConnection
+}
+												
+RETURN [
+this0 { .name, movies: [{actorsConnection:  actorsConnection }] AS data
+```
+
+### Considerations
+* Keep track of projection results from subqueries
+
 
 ## Query Points
 
