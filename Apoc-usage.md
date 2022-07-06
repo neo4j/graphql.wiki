@@ -2,7 +2,7 @@ This page documents current usage of apoc and any known alternative
 
 |Location|Procedure|File|Notes|
 |-|-|-|-|
-|[Cypher Projection](#cypher-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
+|[Cypher Projection](#cypher-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|No alternative found|
 |[Cypher Resolver](#cypher-resolver)|runFirstColumn|`src/schema/resolvers/field/cypher.ts`|No alternative found|
 |[Aggregate Where](#aggregate-where)|runFirstColumn|`src/translate/create-aggregate-where-and-params.ts`|-|
 |[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|Solved in [#1679](https://github.com/neo4j/graphql/pull/1679)|
@@ -62,6 +62,7 @@ RETURN this {
 ```
 
 ### Proposed Cypher
+(Will not work)
 ```cypher
 MATCH(m:Movie)
 CALL {
