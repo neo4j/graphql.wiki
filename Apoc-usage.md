@@ -313,18 +313,18 @@ type Actor {
 **Query**
 ```graphql
 query {
-	movies {
-		actorsAggregate {
-			node {
-				age {
-					min
-					max
-					average
-					sum
-				}
-			}
-		}
-	}
+  movies {
+    actorsAggregate {
+      node {
+        age {
+          min
+          max
+          average
+          sum
+        }
+      }
+    }
+  }
 }
 ```
 
@@ -370,21 +370,26 @@ type Movie {
 **Query**
 ```cypher
 mutation {
-	createActors(input: { name: "Dan", movies: { connect: { where: { node: { title: "The Matrix" } } } } }) {
-		actors {
-			name
-			movies {
-				actorsConnection(where: { node: { name: "Dan" } }) {
-					totalCount
-					edges {
-						node {
-							name
-						}
-					}
-				}
-			}
-		}
-	}
+  createActors(
+    input: {
+      name: "Dan"
+      movies: { connect: { where: { node: { title: "The Matrix" } } } }
+    }
+  ) {
+    actors {
+      name
+      movies {
+        actorsConnection(where: { node: { name: "Dan" } }) {
+          totalCount
+          edges {
+            node {
+              name
+            }
+          }
+        }
+      }
+    }
+  }
 }
 ```
 
