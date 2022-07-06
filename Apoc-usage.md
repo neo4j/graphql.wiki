@@ -401,4 +401,97 @@ RETURN this {.name, point: this_point} as this
 
 
 ## Create Element Where
-> WIP
+
+### Example
+
+**Schema**
+```graphql
+interface Production {
+    id: ID
+    title: String
+}
+type Movie implements Production {
+    id: ID
+    title: String
+    actorCount: Int
+    genres: [Genre!]! @relationship(type: "IN_GENRE", direction: OUT)
+}
+
+type Genre {
+  name: String
+  movies: [Production!]! @relationship(type: "IN_GENRE", direction: IN)
+}
+```
+
+**Query**
+```graphql
+query Genres {
+  genres {
+    moviesConnection(where: {
+    "node": {
+      "_on": {
+        "Movie": {
+          "genresConnection_ALL": {
+            "node": {
+              "name": "Sci-fi"
+            }
+          }
+        }
+      }
+    }
+  }) {
+      totalCount
+    }
+  }
+}
+```
+
+**Cypher**
+```cypher
+MATCH (this:Genre)
+CALL {
+    WITH this
+    CALL {
+        WITH this
+        MATCH (this)<-[this_in_genre_relationship:IN_GENRE]-(this_Movie:Movie)
+        WHERE apoc.cypher.runFirstColumn("RETURN exists((this_Movie)-[:IN_GENRE]->(:Genre))
+        AND all(this_Movie_Genre_map IN [(this_Movie)-[this_Movie_Genre_MovieGenresRelationship:IN_GENRE]->(this_Movie_Genre:Genre) | { node: this_Movie_Genre, relationship: this_Movie_Genre_MovieGenresRelationship } ] WHERE 
+        this_Movie_Genre_map.node.name = $this_moviesConnection.args.where.node._on.Movie.genresConnection.node.name
+        )", { this_Movie: this_Movie, this_moviesConnection: $this_moviesConnection })
+        WITH { node: { __resolveType: "Movie" } } AS edge
+        RETURN edge
+    }
+    WITH collect(edge) as edges
+    RETURN { totalCount: size(edges) } AS moviesConnection
+}
+RETURN this { moviesConnection } as this
+```
+
+### Proposed Cypher
+```cypher
+MATCH (this:Genre)
+CALL {
+    WITH this
+    CALL {
+        WITH this
+        MATCH (this)<-[this_in_genre_relationship:IN_GENRE]-(this_Movie:Movie)
+        WHERE exists((this_Movie)-[:IN_GENRE]->(:Genre)) and 
+            all(x IN 
+                [
+                    (this_Movie)-[this_Movie_Genre_MovieGenresRelationship:IN_GENRE]->(this_Movie_Genre:Genre) 
+                    | 
+                    { node: this_Movie_Genre, relationship: this_Movie_Genre_MovieGenresRelationship } 
+                ] WHERE x.node.name = $this_moviesConnection.name
+            )
+        WITH { node: { __resolveType: "Movie" } } AS edge
+        RETURN edge
+    }
+    WITH collect(edge) as edges
+    RETURN { totalCount: size(edges) } AS moviesConnection
+}
+RETURN this { moviesConnection } as this
+```
+
+### Considerations
+* There original query generated contains a bug over the parameter, the parameter object hold the property genresConnection_ALL while the query is looking for the property genresConnection
+
