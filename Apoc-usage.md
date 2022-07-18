@@ -10,7 +10,7 @@ This page documents current usage of apoc and any known alternative
 |[Field Aggregations Projection](#field-aggregations-projection)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
 |[Connection Projection](#connection-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|-|
-|[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Partially fixed in #1770|
+|[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Partially fixed in [#1770](https://github.com/neo4j/graphql/pull/1770)|
 
 # Run First Column
 
