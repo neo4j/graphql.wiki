@@ -13,6 +13,10 @@ This page documents current usage of apoc and any known alternative
 |[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Partially fixed in [#1770](https://github.com/neo4j/graphql/pull/1770)|
 
 # Run First Column
+`apoc.runFirstColumn` is widely used as a means to run independent sub queries. This solution is not ideal in most cases due to the following issues:
+* Hard to maintain and compose queries
+* Bad performance due to secondary processes being spawned for the queries
+* apoc methods cannot be properly planned by Neo4j database, leading to worse performance.
 
 ## Cypher Projection
 Used for `@cypher` directive.
