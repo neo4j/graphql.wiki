@@ -466,6 +466,7 @@ this0 { .name, movies: [{actorsConnection:  actorsConnection }] AS data
 
 ### Considerations
 * Keep track of projection results from subqueries
+* Doing relationship projections outside of `RETURN` clause is a prerequisite for this work
 
 
 ## Query Points
