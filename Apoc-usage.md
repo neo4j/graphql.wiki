@@ -212,8 +212,8 @@ MATCH (this:Movie)
 RETURN { title: { shortest:
 reduce(shortest = collect(this.title)[0], current IN collect(this.title) | apoc.cypher.runFirstColumn("
 	RETURN
-	CASE size(current) < size(shortest)
-	WHEN true THEN current
+	CASE
+	WHEN size(current) < size(shortest) THEN current
 	ELSE shortest
 	END AS result
 ", { current: current, shortest: shortest }, false))
@@ -227,8 +227,8 @@ reduce(shortest = collect(this.title)[0], current IN collect(this.title) | apoc.
 MATCH (this:Movie)
 RETURN { title: { shortest:
 reduce(shortest = collect(this.title)[0], current IN collect(this.title) | 
-	CASE size(current) < size(shortest)
-	WHEN true THEN current
+	CASE
+	WHEN size(current) < size(shortest) THEN current
 	ELSE shortest
 	END
 	)
@@ -408,8 +408,8 @@ CALL {
 	WITH this0
 	OPTIONAL MATCH (this0_movies_connect0_node:Movie)
 	WHERE this0_movies_connect0_node.title = "The Matrix"
-	FOREACH(_ IN CASE this0 WHEN NULL THEN [] ELSE [1] END | 
-		FOREACH(_ IN CASE this0_movies_connect0_node WHEN NULL THEN [] ELSE [1] END | 
+	FOREACH(_ IN CASE WHEN this0 IS NULL THEN [] ELSE [1] END | 
+		FOREACH(_ IN CASE WHEN this0_movies_connect0_node IS NULL THEN [] ELSE [1] END | 
 			MERGE (this0)-[:ACTED_IN]->(this0_movies_connect0_node)
 		)
 	)
@@ -440,8 +440,8 @@ CALL {
 		WITH this0
 		OPTIONAL MATCH (this0_movies_connect0_node:Movie)
 		WHERE this0_movies_connect0_node.title = "The Matrix"
-		FOREACH(_ IN CASE this0 WHEN NULL THEN [] ELSE [1] END | 
-			FOREACH(_ IN CASE this0_movies_connect0_node WHEN NULL THEN [] ELSE [1] END | 
+		FOREACH(_ IN CASE WHEN this0 IS NULL THEN [] ELSE [1] END | 
+			FOREACH(_ IN CASE WHEN this0_movies_connect0_node IS NULL THEN [] ELSE [1] END | 
 				MERGE (this0)-[:ACTED_IN]->(this0_movies_connect0_node)
 			)
 		)
@@ -498,8 +498,8 @@ type PointContainer {
 MATCH (this:PointContainer)
 WHERE this.point = point($this_point)
 RETURN this { point: apoc.cypher.runFirstColumn('RETURN
-            CASE this.point IS NOT NULL
-            	WHEN true THEN { point: this.point, crs: this.point.crs }
+            CASE
+            	WHEN this.point IS NOT NULL THEN { point: this.point, crs: this.point.crs }
             	ELSE NULL
             END AS result',{ this: this },false) 
 } as this
@@ -509,8 +509,8 @@ RETURN this { point: apoc.cypher.runFirstColumn('RETURN
 ```cypher
 MATCH(this:PointContainer)
 WITH this,
-CASE this.point IS NOT NULL
-  WHEN true THEN {point: this.point, crs: this.point.crs}
+CASE
+  WHEN this.point IS NOT NULL THEN {point: this.point, crs: this.point.crs}
   ELSE NULL
 END AS this_point
 RETURN this {.name, point: this_point} as this
