@@ -8,7 +8,7 @@ This page documents current usage of apoc and any known alternative
 |[String aggregations](#string-aggregations)|runFirstColumn|`src/translate/translate-aggregate.ts`|Solved in [#1679](https://github.com/neo4j/graphql/pull/1679)|
 |[Field Aggregations Count](#field-aggregations-count)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|-|
 |[Field Aggregations Projection](#field-aggregations-projection)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|Solved in [#1810](https://github.com/neo4j/graphql/pull/1810)|
-|[Connection Projection](#connection-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
+|[Connection Projection](#connection-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|Fixed in [#2053](https://github.com/neo4j/graphql/pull/2053), some cases still exists related to `@cypher` runFirstColumn|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|Fixed in [#1926](https://github.com/neo4j/graphql/pull/1926)|
 |[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Fixed in [#1770](https://github.com/neo4j/graphql/pull/1770) and [#2030](https://github.com/neo4j/graphql/pull/2030)|
 
