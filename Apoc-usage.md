@@ -10,7 +10,7 @@ This page documents current usage of apoc and any known alternative
 |[Field Aggregations Projection](#field-aggregations-projection)|runFirstColumn|`src/translate/field-aggregations/create-field-aggregation.ts`|Solved in [#1810](https://github.com/neo4j/graphql/pull/1810)|
 |[Connection Projection](#connection-projection)|runFirstColumn|`src/translate/create-projection-and-params.ts`|-|
 |[Query Points](#query-points)|runFirstColumn|`src/translate/projection/elements/create-point-element.ts`|Fixed in [#1926](https://github.com/neo4j/graphql/pull/1926)|
-|[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Partially fixed in [#1770](https://github.com/neo4j/graphql/pull/1770)|
+|[Create Element Where](#create-element-where)|runFirstColumn|`src/translate/where/create-element-where-and-params.ts`|Fixed in [#1770](https://github.com/neo4j/graphql/pull/1770) and [#2030](https://github.com/neo4j/graphql/pull/2030)|
 
 # Run First Column
 `apoc.runFirstColumn` is widely used as a means to run independent sub queries. This solution is not ideal in most cases due to the following issues:
