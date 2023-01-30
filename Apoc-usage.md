@@ -26,3 +26,5 @@ There are no known performance issues with using these.
 Used in `translateTopLevelCypher` for mutations, executing the mutation statement before projections.
 
 This may possibly be removed with subqueries and may impact performance.
+
+Update: This is removed on [#2805](https://github.com/neo4j/graphql/pull/2805)
