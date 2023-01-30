@@ -22,6 +22,7 @@ There are no known performance issues with using these.
 ## DoIt
 
 * `apoc.cypher.doIt` 
+
 Used in `translateTopLevelCypher` for mutations, executing the mutation statement before projections.
 
 This may possibly be removed with subqueries and may impact performance.
